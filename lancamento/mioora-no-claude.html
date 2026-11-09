@@ -1,0 +1,271 @@
+<title>Mioora no Claude</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Hanken+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: uma coluna de leitura (como a página de uma reunião no Mioora), com a instalação em
+   três passos e uma grade de "o que pedir" no estilo das falas da transcrição. */
+:root {
+  --paper: #f2ede9;
+  --surface: #ffffff;
+  --ink: #141312;
+  --body: #5c5850;
+  --muted: #8a857c;
+  --line: #e2dfd9;
+  --accent: #2f6c8f;
+  --accent-soft: #e3edf2;
+  --ok: #2f7d4f;
+  --code-bg: #1c1b19;
+  --code-fg: #f2ede9;
+  --code-dim: #a8a399;
+  --font-display: "Syne", "Hanken Grotesk", system-ui, sans-serif;
+  --font-body: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #161514; --surface: #1f1e1c; --ink: #f2ede9; --body: #c9c3ba; --muted: #9a948a;
+    --line: #34312d; --accent: #7fb3d1; --accent-soft: #1d2a32; --ok: #6cbf8a;
+    --code-bg: #0e0d0c; --code-fg: #f2ede9; --code-dim: #8a857c; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #161514; --surface: #1f1e1c; --ink: #f2ede9; --body: #c9c3ba; --muted: #9a948a;
+  --line: #34312d; --accent: #7fb3d1; --accent-soft: #1d2a32; --ok: #6cbf8a;
+  --code-bg: #0e0d0c; --code-fg: #f2ede9; --code-dim: #8a857c; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--paper); color: var(--body); font-family: var(--font-body);
+  font-size: 16px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 48px 72px;
+}
+.page { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 56px; }
+h1, h2, h3 { font-family: var(--font-display); color: var(--ink); text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.2rem, 6vw, 3.4rem); line-height: 1.02; letter-spacing: -0.02em; font-weight: 800; }
+h2 { font-size: 1.5rem; letter-spacing: -0.01em; font-weight: 700; }
+h3 { font-size: 1rem; font-weight: 700; }
+p { margin: 0; max-width: 65ch; }
+a { color: var(--accent); }
+.eyebrow { font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+section { display: flex; flex-direction: column; gap: 20px; }
+
+/* abertura */
+.hero { display: flex; flex-direction: column; gap: 20px; }
+.hero .lead { font-size: 1.15rem; color: var(--body); }
+.fala {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+  padding: 16px 18px; display: grid; grid-template-columns: auto 1fr; gap: 6px 14px;
+  font-size: .95rem;
+}
+.fala .t { font-family: var(--font-mono); font-size: .8rem; color: var(--accent); padding-top: 2px; font-variant-numeric: tabular-nums; }
+.fala .quem { color: var(--ink); font-weight: 600; }
+.fala .tela { grid-column: 2; font-size: .8rem; color: var(--muted); }
+.fala .tela b { color: var(--accent); font-weight: 600; }
+
+/* passos */
+.passos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 22px; counter-reset: p; }
+.passos > li { display: grid; grid-template-columns: 36px 1fr; gap: 14px; counter-increment: p; }
+.passos > li::before {
+  content: counter(p); font-family: var(--font-display); font-weight: 800; font-size: 1.1rem;
+  color: var(--paper); background: var(--ink); width: 36px; height: 36px; border-radius: 8px;
+  display: grid; place-items: center;
+}
+.passos .conteudo { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+
+.cmd { position: relative; background: var(--code-bg); border-radius: 10px; min-width: 0; }
+.cmd pre {
+  margin: 0; padding: 16px 92px 16px 18px; overflow-x: auto; color: var(--code-fg);
+  font-family: var(--font-mono); font-size: .88rem; line-height: 1.7;
+}
+.cmd pre .c { color: var(--code-dim); }
+.copiar {
+  position: absolute; top: 10px; right: 10px; font: 600 .78rem var(--font-body);
+  color: var(--code-fg); background: transparent; border: 1px solid #4a4743; border-radius: 6px;
+  padding: 6px 10px; cursor: pointer;
+}
+.copiar:hover { border-color: var(--code-fg); }
+.copiar:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.copiar.feito { color: #8fd3a8; border-color: #8fd3a8; }
+.nota { font-size: .88rem; color: var(--muted); }
+
+/* o que pedir */
+.pedidos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.pedido {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+  padding: 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0;
+}
+.pedido .area { font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+.pedido q { color: var(--ink); font-weight: 500; quotes: "“" "”"; }
+.pedido .como { font-size: .82rem; color: var(--muted); font-family: var(--font-mono); overflow-wrap: anywhere; }
+
+/* permissões */
+table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+.tabela { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+th, td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+th { font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+td code { font-family: var(--font-mono); font-size: .82rem; color: var(--ink); white-space: nowrap; }
+
+.seguro { border-left: 3px solid var(--ok); padding: 4px 0 4px 18px; display: flex; flex-direction: column; gap: 8px; }
+.seguro ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+
+.outros { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.outros > div { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+
+footer { border-top: 1px solid var(--line); padding-top: 20px; font-size: .88rem; color: var(--muted); display: flex; flex-direction: column; gap: 6px; }
+
+@media (max-width: 620px) {
+  body { padding-block: 32px 56px; }
+  .page { gap: 44px; }
+  .pedidos, .outros { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<main class="page">
+
+  <header class="hero">
+    <span class="eyebrow">Flowbix · Mioora + Claude Code</span>
+    <h1>Suas reuniões agora conversam com o Claude.</h1>
+    <p class="lead">O Mioora ganhou um MCP completo. O Claude Code consulta, cita e entende as reuniões gravadas, vê o que estava na tela, prepara briefing, diagnostica e controla o bot, mexe em regras, tarefas e vocabulário. Tudo a partir de um pedido em português.</p>
+    <div class="fala" aria-label="Exemplo de resposta citando a reunião">
+      <span class="t">[12:30]</span><span><span class="quem">Ana Lima:</span> “Estão vendo esse pico aqui na OLT?”</span>
+      <span class="tela"><b>ver_tela</b> · o Claude abre o quadro desse instante e lê o gráfico</span>
+    </div>
+  </header>
+
+  <section aria-labelledby="instalar">
+    <span class="eyebrow">Leva 2 minutos</span>
+    <h2 id="instalar">Instalar</h2>
+    <ol class="passos">
+      <li>
+        <div class="conteudo">
+          <h3>Adicione o plugin da Flowbix</h3>
+          <p>Dentro do Claude Code, cole os dois comandos:</p>
+          <div class="cmd">
+            <pre id="cmd-plugin">/plugin marketplace add Flowbix/mcp-mioora-skill
+/plugin install mioora@flowbix-mioora</pre>
+            <button class="copiar" type="button" data-alvo="cmd-plugin">Copiar</button>
+          </div>
+          <p class="nota">O plugin já configura o servidor do Mioora e traz a skill com os roteiros da equipe. O repositório é privado: você precisa ter acesso a ele no GitHub.</p>
+        </div>
+      </li>
+      <li>
+        <div class="conteudo">
+          <h3>Entre com a sua conta do Mioora</h3>
+          <div class="cmd">
+            <pre id="cmd-login">/mcp</pre>
+            <button class="copiar" type="button" data-alvo="cmd-login">Copiar</button>
+          </div>
+          <p>Escolha <strong>mioora</strong> → <strong>Authenticate</strong>. No navegador, confira a conta e permita todas as permissões para ter tudo liberado.</p>
+        </div>
+      </li>
+      <li>
+        <div class="conteudo">
+          <h3>Teste</h3>
+          <div class="cmd">
+            <pre id="cmd-teste">Consulte meu contexto no Mioora e me dê um briefing da minha próxima reunião.</pre>
+            <button class="copiar" type="button" data-alvo="cmd-teste">Copiar</button>
+          </div>
+          <p class="nota">Se as ferramentas não aparecerem, rode <code>/mcp</code> de novo ou abra uma sessão nova.</p>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="pedir">
+    <span class="eyebrow">Em português, do jeito que você falaria</span>
+    <h2 id="pedir">O que pedir</h2>
+    <div class="pedidos">
+      <div class="pedido"><span class="area">Encontrar e citar</span><q>O que decidimos sobre preço com o cliente X no mês passado? Cite os trechos.</q><span class="como">buscar → obter_reuniao</span></div>
+      <div class="pedido"><span class="area">Ver a tela</span><q>Na última reunião com Y, o que o dashboard mostrava quando falaram do pico?</q><span class="como">buscar → ver_tela</span></div>
+      <div class="pedido"><span class="area">Briefing</span><q>Me prepara para a reunião de amanhã com a Z: histórico, combinados e pendências.</q><span class="como">briefing_da_reuniao</span></div>
+      <div class="pedido"><span class="area">Bot</span><q>Por que o Mioora não gravou as reuniões de hoje? Corrija o que der.</q><span class="como">diagnosticar_bot → tentar_bot_de_novo</span></div>
+      <div class="pedido"><span class="area">Regras</span><q>O Mioora vai entrar na daily? Quero que grave a série inteira com o bot Projetos.</q><span class="como">explicar_gravacao_do_evento</span></div>
+      <div class="pedido"><span class="area">Vocabulário</span><q>A transcrição escreve “Center”. O certo é “Sentrya”. Ensine o Mioora.</q><span class="como">ensinar_vocabulario</span></div>
+      <div class="pedido"><span class="area">Tarefas</span><q>Quais tarefas minhas estão atrasadas? Apague a de teste.</q><span class="como">listar_minhas_tarefas · apagar_tarefa</span></div>
+      <div class="pedido"><span class="area">Números</span><q>Quantas reuniões tivemos esta semana e quantas o bot perdeu?</q><span class="como">estatisticas_de_reunioes</span></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="permissoes">
+    <h2 id="permissoes">O que cada permissão libera</h2>
+    <div class="tabela">
+      <table>
+        <thead><tr><th>Permissão</th><th>Libera</th></tr></thead>
+        <tbody>
+          <tr><td><code>reunioes:ler</code> e leituras</td><td>Consultar reuniões, falas, resumos e tarefas</td></tr>
+          <tr><td><code>midia:ler</code></td><td>Ver a tela da gravação num instante</td></tr>
+          <tr><td><code>agenda:ler</code></td><td>Agenda, disponibilidade, bots, regras e diagnóstico do bot</td></tr>
+          <tr><td><code>acoes:executar</code></td><td>Colocar, tirar ou trocar o bot, regras, criar reunião, mexer em tarefas</td></tr>
+          <tr><td><code>reunioes:editar</code></td><td>Vocabulário, correções, resumo, notas, compartilhamento e link público</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="seguro" aria-labelledby="seguranca">
+    <h2 id="seguranca">Seguro por padrão</h2>
+    <ul>
+      <li>O Claude vê só o que você já vê no Mioora.</li>
+      <li>Qualquer alteração mostra uma <strong>prévia</strong> antes e só acontece com o seu “pode fazer”.</li>
+      <li>Toda resposta cita a reunião, a data e o instante.</li>
+      <li>Para desconectar: Mioora → Configurações → Aplicativos conectados.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="outros">
+    <h2 id="outros">Usa Codex ou Claude Desktop?</h2>
+    <div class="outros">
+      <div>
+        <h3>Codex</h3>
+        <div class="cmd">
+          <pre id="cmd-codex">codex mcp add mioora --url https://app.mioora.ai/api/mcp
+codex mcp login mioora</pre>
+          <button class="copiar" type="button" data-alvo="cmd-codex">Copiar</button>
+        </div>
+        <p class="nota">Os roteiros para o Codex estão em <code>codex/AGENTS.md</code> no repositório.</p>
+      </div>
+      <div>
+        <h3>Claude Desktop / claude.ai</h3>
+        <p>Settings → Connectors → <strong>Add custom connector</strong> e cole:</p>
+        <div class="cmd">
+          <pre id="cmd-url">https://app.mioora.ai/api/mcp</pre>
+          <button class="copiar" type="button" data-alvo="cmd-url">Copiar</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>Repositório: <a href="https://github.com/Flowbix/mcp-mioora-skill">github.com/Flowbix/mcp-mioora-skill</a></span>
+    <span>Guia da API: <a href="https://app.mioora.ai/api/primeiros-passos">app.mioora.ai/api/primeiros-passos</a></span>
+    <span>Atualizar o plugin depois: <code>/plugin marketplace update flowbix-mioora</code></span>
+  </footer>
+</main>
+
+<script>
+document.querySelectorAll(".copiar").forEach(function (botao) {
+  botao.addEventListener("click", function () {
+    var alvo = document.getElementById(botao.dataset.alvo);
+    var texto = alvo.innerText.trim();
+    var marcar = function () {
+      botao.textContent = "Copiado";
+      botao.classList.add("feito");
+      setTimeout(function () { botao.textContent = "Copiar"; botao.classList.remove("feito"); }, 1800);
+    };
+    var selecionar = function () {
+      var r = document.createRange(); r.selectNodeContents(alvo);
+      var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+      botao.textContent = "Selecionado";
+    };
+    try {
+      navigator.clipboard.writeText(texto).then(marcar, selecionar);
+    } catch (e) { selecionar(); }
+  });
+});
+</script>
