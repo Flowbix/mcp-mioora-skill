@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "mioora": {
+      "type": "http",
+      "url": "https://app.mioora.ai/api/mcp"
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "flowbix-mioora",
+  "owner": { "name": "Flowbix" },
+  "metadata": {
+    "description": "Plugins da Flowbix para usar o Mioora (reuniões gravadas, transcritas e resumidas) no Claude Code."
+  },
+  "plugins": [
+    {
+      "name": "mioora",
+      "source": "./plugins/mioora",
+      "description": "Conecta o Claude ao MCP do Mioora e ensina os roteiros da equipe: consultar e citar reuniões, ver a tela da gravação, briefing, diagnosticar e controlar o bot, regras de gravação, tarefas, vocabulário e compartilhamento.",
+      "version": "1.0.0",
+      "category": "productivity"
+    }
+  ]
+}
