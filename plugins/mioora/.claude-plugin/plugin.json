@@ -1,8 +1,17 @@
 {
   "name": "mioora",
-  "version": "1.0.0",
+  "displayName": "Mioora",
+  "version": "1.0.1",
+  "icon": "./icon.png",
   "description": "Conecta o Claude ao Mioora (reuniões gravadas, transcritas e resumidas) pelo MCP e ensina os roteiros da equipe: consultar e citar reuniões, ver a tela da gravação, briefing, diagnosticar e controlar o bot, regras de gravação, tarefas, vocabulário e compartilhamento.",
-  "author": { "name": "Mioora" },
+  "author": {
+    "name": "Mioora"
+  },
   "homepage": "https://app.mioora.ai/api/primeiros-passos",
-  "keywords": ["mioora", "reunioes", "transcricao", "mcp"]
+  "keywords": [
+    "mioora",
+    "reunioes",
+    "transcricao",
+    "mcp"
+  ]
 }
